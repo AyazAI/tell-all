@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tell-All poker</title>
+<meta name="claude:search" content="A tiny card game against a poker AI that shows how often it bluffs with every card before you decide. Highest card wins, one bet each, 20 hands. Below the table, a dial changes how much it lies and a replay shows it learning to bluff by playing itself.">
+<meta name="description" content="A poker AI that tells you exactly how often it lies. You still can't beat it in the long run.">
+<meta property="og:title" content="Tell-All: a poker AI that shows you its bluffs">
+<meta property="og:description" content="It tells you exactly how often it lies. You still can't beat it in the long run.">
+<meta property="og:image" content="https://ayazai.github.io/tell-all/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='1' width='22' height='30' rx='4' fill='%23e5262b'/%3E%3Ctext x='16' y='24' font-family='Rokkitt,Rockwell,serif' font-weight='800' font-size='23' text-anchor='middle' fill='%23fff'%3E1%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="table">
+  <header>
+    <h1>Tell-All</h1>
+    <p id="count">Hand 1 of 20</p>
+    <p id="score">You: 0</p>
+    <button id="sound" aria-pressed="true">Sound on</button>
+  </header>
+
+  <section id="bot" aria-label="The bot">
+    <svg id="jack" viewBox="0 0 200 224" role="img" aria-label="The bot, dressed as a playing-card jack, with no expression at all">
+      <defs><clipPath id="coat"><path d="M8 224c0-46 26-66 62-70h60c36 4 62 24 62 70z"/></clipPath></defs>
+      <g clip-path="url(#coat)">
+        <path fill="#ffc91f" d="M0 140h200v90H0z"/>
+        <path fill="#15161c" d="M0 236 74 140h16L16 236zM200 236l-74-96h-16l74 96z"/>
+        <path fill="#e5262b" d="M38 236 96 160h8l58 76z"/>
+        <path fill="#b3161c" d="M100 160h4l58 76h-62z"/>
+        <path fill="#fff" d="m100 176 11 14-11 14-11-14zM100 208l11 14-11 14-11-14z"/>
+      </g>
+      <path fill="#fff" stroke="#15161c" stroke-width="3" d="M58 146c12 16 30 24 42 24s30-8 42-24l8 14c-12 18-32 26-50 26s-38-8-50-26z"/>
+      <g fill="#ffc91f" stroke="#15161c" stroke-width="3">
+        <path d="M52 66c-18 8-26 24-22 44 3 16-2 24-10 28 10 10 28 8 36-4 4-6 4-14 2-22z"/>
+        <path d="M148 66c18 8 26 24 22 44-3 16 2 24 10 28-10 10-28 8-36-4-4-6-4-14-2-22z"/>
+        <path fill="none" d="M43 78c-6 14-1 24-1 36 0 10-4 16-10 20M157 78c6 14 1 24 1 36 0 10 4 16 10 20"/>
+      </g>
+      <path fill="#ffe9d2" stroke="#15161c" stroke-width="3" d="M54 62h92v72c0 16-12 26-26 26H80c-14 0-26-10-26-26z"/>
+      <path fill="#f6cfae" d="M137 64h7.500v70c0 15-11 24-24.500 24h-14c22-3 31-14 31-32z"/>
+      <g fill="#15161c"><circle cx="63" cy="74" r="2.500"/><circle cx="137" cy="74" r="2.500"/><circle cx="66" cy="144" r="2.500"/><circle cx="134" cy="144" r="2.500"/></g>
+      <g id="eyes"><path fill="#fff" d="M66 88h28v18H66zM106 88h28v18h-28z"/><g id="pupils"><path fill="#1f3fc4" d="M74 90h12v14H74zM114 90h12v14h-12z"/></g>
+        <path fill="#ffe9d2" d="M66 86h28v7H66zM106 86h28v7h-28z"/><path stroke="#15161c" stroke-width="4" d="M64 93h32M104 93h32"/></g>
+      <path fill="none" stroke="#15161c" stroke-width="3" d="M101 100v20h-8"/>
+      <path stroke="#15161c" stroke-width="5" d="M80 139h40"/>
+      <path fill="#e5262b" stroke="#15161c" stroke-width="3" d="M40 58c-6-26 14-42 60-42s70 14 62 42z"/>
+      <path fill="#b3161c" d="M128 20c22 6 34 18 32 36h-26c4-14 2-26-6-36z"/>
+      <path fill="#ffc91f" stroke="#15161c" stroke-width="3" d="M42 52h118v16H42z"/>
+      <path fill="#15161c" d="m60 54 6 6-6 6-6-6zM87 54l6 6-6 6-6-6zM114 54l6 6-6 6-6-6zM141 54l6 6-6 6-6-6z"/>
+      <path fill="#fff" stroke="#15161c" stroke-width="3" d="M150 48c-2-24 10-42 38-46-2 24-12 40-38 46z"/><path fill="none" stroke="#15161c" stroke-width="2" d="M150 48c8-18 18-30 32-40"/>
+    </svg>
+    <p id="says" aria-live="polite"></p>
+    <div id="its" class="big"><i class="back"></i><b class="face"></b></div>
+  </section>
+
+  <section id="mind" aria-label="How the bot plays each card">
+    <p id="mindis"></p>
+    <ol class="rack" id="rack"></ol>
+  </section>
+
+  <section id="you" aria-label="You">
+    <div id="mine" class="big"><i class="back"></i><b class="face"></b></div>
+    <div id="act">
+      <p id="note"></p>
+      <div id="buttons"><button id="safe"></button><button id="bold"></button></div>
+    </div>
+    <div id="pot" aria-hidden="true"></div>
+  </section>
+
+  <section id="report" hidden aria-live="polite">
+    <h2></h2><ul></ul>
+    <div><button id="again">Play again</button><button id="share">Copy result</button></div>
+  </section>
+</main>
+
+<section class="band" id="lab">
+  <div>
+    <h2>Make it honest and it loses</h2>
+    <p>Drag to change how often it lies with a bad card. The curve shows what a perfect opponent would win from it.</p>
+    <label for="lies"><span id="liesis"></span></label>
+    <input type="range" id="lies" min="0" max="200" step="5" value="100">
+    <p id="answer"></p>
+    <button id="try">Play against this one</button>
+  </div>
+  <figure><svg id="curve" role="img" aria-label="Chips a perfect opponent wins per 100 hands, for each amount of lying. It is lowest, at zero, at the amount the bot learned."></svg></figure>
+</section>
+
+<section class="band" id="school">
+  <div>
+    <h2>Nobody taught it to lie</h2>
+    <p>It knows only the rules. It plays itself, and does more of whatever it regrets not doing. At first it bets every card half the time. Then it gives up on the middle cards and keeps two kinds: its best and its worst.</p>
+    <p>A middle card can win without a bet. A 1 can’t win any other way.</p>
+    <label for="rounds"><span id="roundsis"></span></label>
+    <input type="range" id="rounds" min="0" max="60" value="60">
+    <button id="learn">Watch it learn</button>
+  </div>
+  <figure><figcaption>How often it bets each card after you check</figcaption><ol class="rack" id="lesson"></ol></figure>
+</section>
+
+<footer class="band">
+  <p>The learning runs in your browser when the page opens. There is no server, no API key and no real money. <a href="https://github.com/AyazAI/tell-all">Read the code</a></p>
+</footer>
+<script src="brain.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
